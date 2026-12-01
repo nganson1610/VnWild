@@ -3,6 +3,7 @@ package com.example.vnwild.service;
 import com.example.vnwild.model.User;
 import com.example.vnwild.repository.UserRepository;
 import com.example.vnwild.repository.UserRepositoryImpl;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.util.List;
 
@@ -23,6 +24,12 @@ public class UserService {
         if(userRepository.existsByEmail(user.getEmail())){
             throw  new IllegalArgumentException("Email already exist");
         }
+        String hashedPassword = BCrypt.hashpw(
+                user.getPassword(),
+                BCrypt.gensalt(12)
+        );
+
+        user.setPassword(hashedPassword);
         userRepository.create(user);
     }
     private  void  validatePassword(String password){

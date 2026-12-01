@@ -10,6 +10,7 @@ public class User {
     private  String fullName;
     private  String email;
     private  Set<String> roles;
+    private  Set<String> permissions;
     private  boolean active;
     private Timestamp createdAt;
     public  User(){}
@@ -45,12 +46,18 @@ public class User {
         this.email = email;
     }
     public  String getPassword(){
-        return  this.getPassword();
+        return  this.password;
     }
     public  void  setPassword(String password){
         this.password = password;
     }
 
+    public  Set<String> getPermissions(){
+        return  this.permissions;
+    }
+    public  void  setPermissions(Set<String> permissions){
+        this.permissions = permissions;
+    }
     public Set<String> getRoles() {
         return roles;
     }
@@ -68,5 +75,11 @@ public class User {
     }
     public  void  setCreatedAt(Timestamp created){
         this.createdAt = created;
+    }
+    public boolean hasRole(String role){
+        return  this.roles.contains(role);
+    }
+    public boolean hasPermission(String permission){
+        return  this.permissions.contains(permission);
     }
 }

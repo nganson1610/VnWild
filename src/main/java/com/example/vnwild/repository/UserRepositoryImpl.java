@@ -3,6 +3,7 @@ package com.example.vnwild.repository;
 import com.example.vnwild.config.DBContext;
 import com.example.vnwild.model.User;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -22,6 +23,7 @@ public class UserRepositoryImpl implements UserRepository{
         Map<Integer,User> users = new LinkedHashMap<>();
         try
         {
+
             Connection conn = DBContext.getConnection();
             PreparedStatement statement = conn.prepareStatement(sql);
             ResultSet rs = statement.executeQuery();
@@ -47,7 +49,7 @@ public class UserRepositoryImpl implements UserRepository{
         return new ArrayList<>(users.values());
     }
 
-    public User findByUsername(String username) {
+    public User findByUsername(String username)  {
         String sql = "select u.id,u.username,u.password,u.full_name,u.email,u.is_active,u.created_at,r.role_name \n" +
                 "from users u\n" +
                 "left join user_roles ur\n" +
@@ -55,7 +57,27 @@ public class UserRepositoryImpl implements UserRepository{
                 "left join roles r\n" +
                 "\t on r.id = ur.role_id\n" +
                 "where  u.username = ?;";
-        return null;
+        Set<String> roles = new LinkedHashSet<>();
+        User user = new User();
+        try(Connection conn = DBContext.getConnection();)
+        {
+            PreparedStatement statement = conn.prepareStatement(sql);
+            statement.setString(1,username);
+            ResultSet rs = statement.executeQuery();
+
+            while (rs.next()){
+                user = mapUser(rs);
+                String role = rs.getString("role_name");
+                if(role != null){
+                    roles.add(role);
+                }
+            }
+            user.setRoles(roles);
+        }
+        catch (SQLException ex){
+
+        }
+        return user;
     }
 
     public User findById(int id) {
@@ -158,6 +180,7 @@ public class UserRepositoryImpl implements UserRepository{
         user.setFullName(rs.getString("full_name"));
         user.setEmail(rs.getString("email"));
         user.setActive(rs.getBoolean("is_active"));
+        user.setPassword(rs.getString("password"));
         user.setCreatedAt(rs.getTimestamp("created_at"));
 
         return user;
